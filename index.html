@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#07130d" />
+<title>JESUS P34 · Evidence Review Console</title>
+<style>
+:root{--bg:#07130d;--panel:#0d1f16;--panel2:#f7f5ef;--ink:#f6fff8;--half:#eef5ec;--muted:#9ab7a5;--green:#42d77d;--green2:#9effbd;--amber:#e5c25a;--red:#ff6b6b;--line:rgba(246,255,248,.16);--mono:ui-monospace,SFMono-Regular,Menlo,monospace;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;--serif:ui-serif,Georgia,serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#0e2a19 0,#07130d 46%,#040805 100%);color:var(--ink);font-family:var(--sans);padding:calc(env(safe-area-inset-top) + 12px) 10px calc(env(safe-area-inset-bottom) + 28px)}
+.wrap{max-width:760px;margin:0 auto}.top{position:sticky;top:0;z-index:5;background:rgba(7,19,13,.92);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;align-items:center}.brand{font-family:var(--serif);font-size:24px;letter-spacing:.18em}.sub{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.08em}.pill{border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-family:var(--mono);font-size:10px;color:var(--half)}
+.card{background:linear-gradient(180deg,rgba(13,31,22,.96),rgba(8,20,14,.96));border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0;box-shadow:0 18px 50px rgba(0,0,0,.22)}h1,h2{margin:0 0 8px}h1{font-family:var(--serif);font-size:28px;color:var(--green2)}h2{font-family:var(--serif);font-size:18px}.drop{border:1.5px dashed rgba(66,215,125,.52);border-radius:18px;padding:18px;text-align:center;background:rgba(66,215,125,.06)}input[type=file]{display:block;margin:12px auto;color:var(--half)}button{appearance:none;border:1px solid rgba(66,215,125,.65);background:rgba(66,215,125,.1);color:var(--green2);border-radius:14px;padding:10px 12px;font-family:var(--mono);font-size:11px;letter-spacing:.08em}button.secondary{border-color:var(--line);color:var(--half);background:rgba(255,255,255,.04)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:14px;padding:10px}.metric b{display:block;font-size:20px;color:var(--green2);font-family:var(--mono)}.metric span{font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.verdict{font-family:var(--serif);font-size:30px;letter-spacing:.08em;color:var(--green2)}.bad{color:var(--red)!important}.warn{color:var(--amber)!important}.ok{color:var(--green2)!important}table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:10.5px}th,td{border-bottom:1px solid var(--line);padding:7px 5px;text-align:left;vertical-align:top}th{color:var(--green2)}pre{white-space:pre-wrap;word-break:break-word;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:12px;font-family:var(--mono);font-size:10.5px;color:var(--half);max-height:280px;overflow:auto}.small{font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.65}.footer{text-align:center;color:var(--muted);font-family:var(--mono);font-size:9px;padding:16px}
+@media(max-width:540px){.grid{grid-template-columns:1fr}.brand{font-size:20px}.verdict{font-size:24px}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body><div class="wrap">
+  <div class="top"><div><div class="brand">JESUS</div><div class="sub">P34 evidence review console · non-monetary · no-lookahead</div></div><div class="pill" id="clock">—</div></div>
+  <section class="card"><h1>Evidence Review</h1><p class="small">Upload a JSON evidence bundle exported from the P32 cockpit harness. This console reviews freshness, memory, command scarcity, tactical-clock behavior, conviction logging, and leakage risk. It does not use money fields.</p><div class="drop" id="drop"><b>Drop evidence JSON here</b><input id="file" type="file" accept="application/json,.json" /><button id="sample" class="secondary">Create Empty Review Template</button></div></section>
+  <section class="card"><h2>Gate Verdict</h2><div class="verdict" id="verdict">WAITING FOR EVIDENCE</div><div class="small" id="verdictText">No bundle loaded.</div></section>
+  <section class="card"><h2>Core Metrics</h2><div class="grid" id="metrics"></div></section>
+  <section class="card"><h2>Audit Table</h2><table><thead><tr><th>Check</th><th>Status</th><th>Detail</th></tr></thead><tbody id="auditRows"></tbody></table></section>
+  <section class="card"><h2>Event Anatomy</h2><table><thead><tr><th>Family</th><th>Count</th><th>Meaning</th></tr></thead><tbody id="eventRows"></tbody></table></section>
+  <section class="card"><h2>Review JSON</h2><button id="exportReview">Export Review</button><pre id="reviewJson">{}</pre></section>
+  <div class="footer">JESUS P34 · field evidence review only · final dashboard birth remains gated by evidence</div>
+</div>
+<script>
+'use strict';
+const E=id=>document.getElementById(id); setInterval(()=>E('clock').textContent=new Date().toLocaleString('en-MY',{hour12:false}),1000);
+const FORBIDDEN=/fav350_t|adv350_t|first_dir_350_m|first_dir|hit_dir_350p_79m|hit_.*_79m|clean_first_350|path_sequence_p9/i;
+const MONEY=/pnl|profit|loss|fee|amount|notional|quote|money|usd|usdt_value|value/i;
+let currentReview=null;
+function walk(obj, path='', out=[]){ if(!obj || typeof obj!=='object') return out; if(Array.isArray(obj)){obj.forEach((v,i)=>walk(v,path+'['+i+']',out)); return out;} Object.keys(obj).forEach(k=>{const p=path?path+'.'+k:k; out.push([p,k,obj[k]]); if(obj[k] && typeof obj[k]==='object') walk(obj[k],p,out);}); return out; }
+function ts(x){const n=+x; return Number.isFinite(n)?n:null}
+function countEvents(events, re){return events.filter(e=>re.test(String(e.type||'')+' '+String(e.status||'')+' '+String(e.decision||'')+' '+String(e.conviction||'')+' '+String(e.tactical||''))).length}
+function uniq(arr){return Array.from(new Set(arr.filter(Boolean)))}
+function review(bundle){
+ const events=Array.isArray(bundle.events)?bundle.events:[]; const candles=Array.isArray(bundle.candles)?bundle.candles:[]; const session=bundle.session||{}; const extra=bundle.extra||{};
+ const all=walk(bundle); const futureLeaks=all.filter(([p,k,v])=>FORBIDDEN.test(k)); const moneyKeys=all.filter(([p,k,v])=>MONEY.test(k) && !/non.?monetary|deny|forbidden|sanit/i.test(p));
+ const times=events.map(e=>ts(e.t)).filter(Boolean).sort((a,b)=>a-b); const durationM=times.length>1?Math.round((times[times.length-1]-times[0])/60000):0;
+ const heartbeat=countEvents(events,/HEARTBEAT/i), boot=countEvents(events,/BOOTSTRAP/i), strict=countEvents(events,/STRICT_COMMAND/i), tactical=countEvents(events,/TACTICAL/i), wake=countEvents(events,/WAKE|PAGE_HIDDEN|ONLINE|OFFLINE/i), rescue=countEvents(events,/RESCUE|STALE|REST/i), manual=countEvents(events,/MANUAL_OBSERVATION/i), exportCount=countEvents(events,/EXPORT_BUNDLE/i);
+ const convictions=uniq(events.map(e=>e.conviction)); const decisions=uniq(events.map(e=>e.decision)); const tacticalStatuses=uniq(events.map(e=>e.tactical));
+ const checks=[]; function add(name, ok, detail, warn=false){checks.push({check:name,status:ok?'PASS':(warn?'WARN':'FAIL'),detail:String(detail)});} 
+ add('schema_present', !!bundle.schema, bundle.schema||'missing');
+ add('candles_min_300', candles.length>=300, candles.length);
+ add('events_min_20', events.length>=20, events.length);
+ add('heartbeats_min_3', heartbeat>=3, heartbeat, heartbeat>0 && heartbeat<3);
+ add('bootstrap_present', boot>0, boot, boot===0);
+ add('strict_or_tactical_seen', (strict+tactical)>0, 'strict '+strict+' · tactical '+tactical, (strict+tactical)===0);
+ add('conviction_logged', convictions.length>0, convictions.join(', ')||'none', convictions.length===0);
+ add('future_label_leaks', futureLeaks.length===0, futureLeaks.slice(0,10).map(x=>x[0]).join('; ')||'none');
+ add('money_key_leaks', moneyKeys.length===0, moneyKeys.slice(0,10).map(x=>x[0]).join('; ')||'none');
+ add('duration_minutes', durationM>=60, durationM+'m', durationM>0 && durationM<60);
+ let verdict='FIELD_EVIDENCE_REQUIRED', cls='warn', text='Evidence is insufficient for dashboard birth. Continue field capture/export.';
+ if(futureLeaks.length||moneyKeys.length){verdict='BIRTH DENIED'; cls='bad'; text='Critical leakage detected. Repair harness or sanitizer before any birth step.';}
+ else if(candles.length>=300 && events.length>=20 && heartbeat>=3 && (strict+tactical)>0 && convictions.length>0){verdict='REVIEWABLE FIELD EVIDENCE'; cls='ok'; text='Bundle is reviewable. It can be used for forward evidence scoring, but command-volume and tactical outcomes still need outcome review.';}
+ else if(candles.length>=300 && events.length>=10){verdict='PARTIAL EVIDENCE'; cls='warn'; text='Useful but incomplete. More session duration or status diversity is needed.';}
+ const eventFamilies=[
+  ['BOOTSTRAP',boot,'Feed/candle bootstrap occurred.'],['HEARTBEAT',heartbeat,'Periodic live memory heartbeat.'],['STRICT_COMMAND',strict,'Rare strict command lane events.'],['TACTICAL_CLOCK/WIDE',tactical,'Dirty-path tactical lane/clock events.'],['WAKE/FOREGROUND',wake,'Browser return or app-switch evidence.'],['RESCUE/STALE/REST',rescue,'Feed recovery and stale handling.'],['MANUAL_OBSERVATION',manual,'Operator observation marks.'],['EXPORT',exportCount,'Evidence export actions.']
+ ];
+ return {schema:bundle.schema||null, sessionId:session.sessionId||null, createdAt:session.createdAt||null, reviewedAt:new Date().toISOString(), verdict, text, class:cls, metrics:{candles:candles.length, events:events.length, durationM, heartbeat, boot, strict, tactical, wake, rescue, manual, exports:exportCount, convictions, decisions, tacticalStatuses}, checks, eventFamilies, futureLeaks:futureLeaks.map(x=>x[0]).slice(0,50), moneyKeyLeaks:moneyKeys.map(x=>x[0]).slice(0,50)};
+}
+function render(r){currentReview=r; E('verdict').textContent=r.verdict; E('verdict').className='verdict '+r.class; E('verdictText').textContent=r.text; const m=r.metrics; E('metrics').innerHTML=Object.entries({Candles:m.candles,Events:m.events,'Duration (m)':m.durationM,Heartbeats:m.heartbeat,Bootstrap:m.boot,'Strict Cmd':m.strict,Tactical:m.tactical,Wake:m.wake,Rescue:m.rescue,Manual:m.manual}).map(([k,v])=>`<div class="metric"><b>${v}</b><span>${k}</span></div>`).join(''); E('auditRows').innerHTML=r.checks.map(x=>`<tr><td>${x.check}</td><td class="${x.status==='PASS'?'ok':x.status==='WARN'?'warn':'bad'}">${x.status}</td><td>${x.detail}</td></tr>`).join(''); E('eventRows').innerHTML=r.eventFamilies.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join(''); E('reviewJson').textContent=JSON.stringify(r,null,2);}
+function loadText(t){try{const b=JSON.parse(t); render(review(b));}catch(e){alert('Invalid JSON: '+e.message)}}
+E('file').addEventListener('change',e=>{const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>loadText(r.result); r.readAsText(f);});
+['dragenter','dragover'].forEach(ev=>E('drop').addEventListener(ev,e=>{e.preventDefault();E('drop').style.background='rgba(66,215,125,.12)'}));
+['dragleave','drop'].forEach(ev=>E('drop').addEventListener(ev,e=>{e.preventDefault();E('drop').style.background='rgba(66,215,125,.06)'}));
+E('drop').addEventListener('drop',e=>{const f=e.dataTransfer.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>loadText(r.result); r.readAsText(f);});
+E('sample').addEventListener('click',()=>render(review({schema:'JESUS_PHASE23_EVIDENCE_BUNDLE_V1',session:{sessionId:'TEMPLATE'},candles:[],events:[],extra:{}})));
+E('exportReview').addEventListener('click',()=>{if(!currentReview)return; const blob=new Blob([JSON.stringify(currentReview,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='jesus_p34_evidence_review_'+Date.now()+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);});
+render(review({schema:null,session:{},candles:[],events:[],extra:{}}));
+</script></body></html>
